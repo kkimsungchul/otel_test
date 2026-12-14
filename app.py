@@ -25,6 +25,8 @@ try:
     from opentelemetry.sdk.resources import SERVICE_NAME, Resource
     from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
     from opentelemetry.exporter.otlp.proto.grpc.metric_exporter import OTLPMetricExporter
+    from opentelemetry.instrumentation.flask import FlaskInstrumentor
+    from opentelemetry.instrumentation.requests import RequestsInstrumentor
 
     logger.info("OpenTelemetry 패키지 임포트 성공")
 except ImportError as e:
@@ -58,12 +60,20 @@ try:
     meter_provider = MeterProvider(resource=resource, metric_readers=[metric_reader])
     metrics.set_meter_provider(meter_provider)
     logger.info("Metrics 설정 완료")
+
+    # Instrumentation 설정 (자동 계측)
+    FlaskInstrumentor().instrument()
+    RequestsInstrumentor().instrument()
+    logger.info("Flask & Requests Instrumentation 설정 완료")
 except Exception as e:
     logger.error(f"OpenTelemetry 설정 중 오류: {e}")
     logger.warning("OTLP Collector가 실행 중이지 않을 수 있습니다. 계속 실행합니다...")
 
 # Flask 앱 생성
 app = Flask(__name__)
+
+# Flask instrumentation (앱 생성 후 호출)
+FlaskInstrumentor().instrument_app(app)
 
 # 메터 초기화 (커스텀 메트릭용)
 meter = metrics.get_meter(__name__)
