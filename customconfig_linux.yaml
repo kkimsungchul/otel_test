@@ -1,0 +1,42 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+exporters:
+  otlp:
+    # 중앙 수집 서버 주소로 변경
+    endpoint: 119.206.235.141:4317
+
+    # 내부망에서 TLS 없이 통신하는 예시
+    tls:
+      insecure: true
+
+  # 로그 저장
+  file/logs:
+    path: logs.json
+
+  # 트레이스 저장
+  file/traces:
+    path: traces.json
+
+  # 메트릭 저장
+  file/metrics:
+    path: metrics.json
+
+service:
+  pipelines:
+    logs:
+      receivers: [otlp]
+      exporters: [otlp,file/logs]
+
+    traces:
+      receivers: [otlp]
+      exporters: [otlp,file/traces]
+
+    metrics:
+      receivers: [otlp]
+      exporters: [otlp,file/metrics]

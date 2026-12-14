@@ -1,0 +1,19 @@
+# OpenTelemetry Core
+opentelemetry-api==1.24.0
+opentelemetry-sdk==1.24.0
+
+# OTLP Exporter (gRPC)
+opentelemetry-exporter-otlp==0.45b0
+
+# 계측 패키지
+opentelemetry-instrumentation==0.45b0
+opentelemetry-instrumentation-flask==0.45b0
+opentelemetry-instrumentation-requests==0.45b0
+
+# Flask
+Flask==3.0.0
+Werkzeug==3.0.1
+
+# 프로토콜 버퍼
+protobuf==4.25.3
+grpcio==1.60.1

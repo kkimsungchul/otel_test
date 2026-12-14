@@ -1,0 +1,49 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 1024
+    spike_limit_mib: 256
+
+  batch:
+    timeout: 5s
+    send_batch_size: 1024
+
+exporters:
+  # 로그 저장
+  file/logs:
+    path: logs.json
+
+  # 트레이스 저장
+  file/traces:
+    path: traces.json
+
+  # 메트릭 저장
+  file/metrics:
+    path: metrics.json
+
+service:
+  pipelines:
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [file/logs]
+
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [file/traces]
+
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [file/metrics]
+
+  telemetry:
+    logs:
+      level: info
